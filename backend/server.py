@@ -22,33 +22,67 @@ print(raw_text_dict['cond_probs']['True']['destinationAirport'].keys())
 def get_flights():
 
     destination = request.args.get('to')
-    flight_date = request.args.get('depart')
+    departure_flight_date = request.args.get('depart')
 
-    if not destination or not flight_date:
+    if not destination or not departure_flight_date:
         return jsonify({'error': 'make sure destination and flight_date are provided/also may be invalid entry'}), 400
 
     if destination not in raw_text_dict['cond_probs']['True']['destinationAirport']:
         return jsonify({'error': 'destination does not exist/fetch error'}), 400
 
+    departure = datetime.strptime(departure_flight_date, "%Y-%m-%d").date()
+    departure_day = departure.strftime("%a")
+    today = date.today()
+    days_to_flight = (departure - today).days
+
+    if days_to_flight < 0:
+        print(f"Your flight has already left {abs(days_to_flight)} ago")
+        # I still need to figure out what code should go here
+
+    if days_to_flight in range(0, 8):
+        window = "0-7"
+    elif days_to_flight in range(8, 22):
+        window = "8-21"
+    elif days_to_flight in range(22, 46):
+        window = "22-45"
+    elif days_to_flight >= 46:
+        window = "46+"
+
     for option in raw_text_dict['options']:
 
-        departure = datetime.strptime(flight_date, "%Y-%m-%d").date()
-        day = departure.strftime("%a")
-        if destination == option['destinationAirport']:
+        if destination == option['destinationAirport'] and days_to_flight >= 0:
 
             flight_airline = option['airline']
             flight_time = option['time']
             flight_stops = option['stops']
 
+            
             good_deal_true = (raw_text_dict['cond_probs']['True']['time'][flight_time] 
                               * raw_text_dict['cond_probs']['True']['airline'][flight_airline] 
                               * raw_text_dict['cond_probs']['True']['destinationAirport'][destination]
                               * raw_text_dict['cond_probs']['True']['stops'][flight_stops]
+                              * raw_text_dict['cond_probs']['True']['day'][departure_day]
+                              * raw_text_dict['cond_probs']['True']['window'][window]
                               * raw_text_dict['priors']['True'])
+            
+            good_deal_false = (raw_text_dict['cond_probs']['False']['time'][flight_time] 
+                              * raw_text_dict['cond_probs']['False']['airline'][flight_airline] 
+                              * raw_text_dict['cond_probs']['False']['destinationAirport'][destination]
+                              * raw_text_dict['cond_probs']['False']['stops'][flight_stops]
+                              * raw_text_dict['cond_probs']['False']['day'][departure_day]
+                              * raw_text_dict['cond_probs']['False']['window'][window]
+                              * raw_text_dict['priors']['False'])
+
+            good_deal_evaluation = good_deal_true/(good_deal_true + good_deal_false)
+
+            if good_deal_evaluation >= raw_text_dict['priors']['True']:
+                # I still need to figure out what code should go here
+                print("this is temporary here to prevent this from causing errors")
+            
+    
         
 
    
 
 
 
-    
