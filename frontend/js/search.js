@@ -69,15 +69,6 @@ something in depart/arrive, these lines will get called. */
 fromInput.addEventListener("input", () => updateAirportHint(fromInput, "from-hint"));
 toInput.addEventListener("input", () => updateAirportHint(toInput, "to-hint"));
 
-
-/* swap button */
-/* simply swaps the array. this is the swap button code, and it swaps hints as well so that the city names swap. */
-document.getElementById("swap-btn").addEventListener("click", () => {
-  [fromInput.value, toInput.value] = [toInput.value, fromInput.value];
-  updateAirportHint(fromInput, "from-hint");
-  updateAirportHint(toInput, "to-hint");
-});
-
 /* dates */
 /* .min greys out every day before today in the calendar picker so the user cant pick a date in the past */
 departDate.min = todayISO();

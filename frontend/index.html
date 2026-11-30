@@ -21,18 +21,8 @@
         <!-- depart/swap/arrive/travel dates -->
         <div class="field field-depart">
           <label for="from">Depart</label>
-          <input id="from" name="from" type="text" list="airport-list" placeholder="e.g., Los Angeles"
-                 autocomplete="off" maxlength="40" required />
-          <small class="hint" id="from-hint"></small>
-        </div>
-
-        <div class="swap-wrap">
-          <button type="button" id="swap-btn" class="swap-btn" aria-label="Swap departure and arrival">
-            <svg viewBox="0 0 48 32" aria-hidden="true">
-              <path d="M2 9h42M36 2l8 7-8 7" />
-              <path d="M46 23H4M12 16l-8 7 8 7" />
-            </svg>
-          </button>
+          <input id="from" name="from" type="text" value="LAX" readonly />
+          <small class="hint" id="from-hint">Los Angeles</small>
         </div>
 
         <div class="field field-arrive">
