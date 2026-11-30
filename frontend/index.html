@@ -27,8 +27,12 @@
 
         <div class="field field-arrive">
           <label for="to">Arrive</label>
-          <input id="to" name="to" type="text" list="airport-list" placeholder="e.g., San Francisco"
-                 autocomplete="off" maxlength="40" required />
+          <select id="to" name="to" required>
+            <option value="" disable selected>Select destination</option>
+            <option value="ATL">Atlanta (ATL)</option>
+            <option value="BOS">Boston (BOS)</option>
+            <option value="LGA">New York (LGA)</option>
+          </select>
           <small class="hint" id="to-hint"></small>
         </div>
 
@@ -79,7 +83,6 @@
       </button>
     </form>
 
-    <datalist id="airport-list"></datalist>
   </main>
 
   <script src="js/common.js"></script>

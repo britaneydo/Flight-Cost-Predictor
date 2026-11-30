@@ -13,19 +13,6 @@ const budgetInput = document.getElementById("budget");
 const carryOnSelect = document.getElementById("carry-on");
 const checkedSelect = document.getElementById("checked");
 
-/* autofill/complete */
-/* the datalist is the list of suggestions that pops up while you type in depart/arrive.
-Object.entries turns AIRPORTS into pairs of [code, city], like ["LAX", "Los Angeles"], so we can loop thru all of them
-and make one <option> for each airport. value is what gets typed into the box (LAX), label is the grey text next to it
-(Los Angeles) */
-const datalist = document.getElementById("airport-list");
-for (const [code, city] of Object.entries(AIRPORTS)) {
-  const opt = document.createElement("option");
-  opt.value = code;
-  opt.label = city;
-  datalist.appendChild(opt);
-}
-
 /* dropdown for hints */
 /* changes the little text under an entry area (the .hint in styles.css). isError = false means if we dont pass in a 3rd
 value, it defaults to false. classList.toggle with a 2nd value basically means: add the "error" class if isError is
@@ -44,30 +31,11 @@ function markInvalid(input, invalid) {
   else input.removeAttribute("aria-invalid");
 }
 
-/* subtitle for entry box. dynamic based on what user enters. */
-/* runs every time the user types in depart or arrive. clears the red border first since the user is fixing it, then
-goes thru 3 cases in order (only ONE of them runs bc of the else ifs):
-1. box is empty (.trim() removes spaces so "   " counts as empty) -> no hint
-2. we found the airport -> show the city (LAX -> Los Angeles). the || "" is a backup in case we have the code but no
-city name for it, then the hint just stays empty
-3. anything else -> tell them to enter a 3 letter code */
-function updateAirportHint(input, hintId) {
-  // while typing, remove red invalid border
-  markInvalid(input, false);
-  // from common.js
-  const code = resolveAirport(input.value);
-  // if box is empty
-  if (!input.value.trim()) setHint(hintId, "");
-  // if city is valid, show city/airport in hints. if not, then you get blank (or "")
-  else if (code) setHint(hintId, airportCity(code) || "");
-  // if not empty and also not a city
-  else setHint(hintId, "Enter a 3-letter airport code");
-}
-
-/* when you get an input from the "from" and "to" IDs, call updateAirportHint. this means whenever the user types
-something in depart/arrive, these lines will get called. */
-fromInput.addEventListener("input", () => updateAirportHint(fromInput, "from-hint"));
-toInput.addEventListener("input", () => updateAirportHint(toInput, "to-hint"));
+/* clears the error when a destination is selected */
+toInput.addEventListener("change", () => {
+  markInvalid(toInput, false);
+  setHint("to-hint", "");
+});
 
 /* dates */
 /* .min greys out every day before today in the calendar picker so the user cant pick a date in the past */
@@ -113,25 +81,14 @@ into errors[] and its hint turns into an error message. the checks go in the sam
 bottom right) so errors[0] is always the first mistake on screen */
 function validate() {
   const errors = [];
-  /* resolveAirport turns whatever they typed into a real airport code. if it cant find one, we get nothing back
-  (which counts as false in the ifs below) */
-  const from = resolveAirport(fromInput.value);
-  const to = resolveAirport(toInput.value);
 
-  // if depart isnt a real airport, display error
-  if (!from) {
-    errors.push(fromInput);
-    setHint("from-hint", "Enter a departure airport", true);
-  }
-  // if arrive isnt a real airport, display error
-  if (!to) {
+  const from = "LAX";
+  const to = toInput.value;
+
+  // if destination isnt one of the three airports, display error
+  if (to !== "ATL" && to !== "BOS" && to !== "LGA") {
     errors.push(toInput);
-    setHint("to-hint", "Enter an arrival airport", true);
-  } 
-  // make sure depart and arrive are not the same; cant travel to the same place.
-  else if (from && from === to) {
-    errors.push(toInput);
-    setHint("to-hint", "Arrival must differ from departure", true);
+    setHint("to-hint", "Select a destination airport", true);
   }
 
   // saves today as yyyy-mm-dd
