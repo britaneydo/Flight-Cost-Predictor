@@ -16,8 +16,6 @@ raw_text = MODEL_FILE.read_text()
 
 raw_text_dict = json.loads(raw_text)
 
-print(raw_text_dict['cond_probs']['True']['destinationAirport'].keys())
-
 @app.route('/flight-options', methods=['GET'])
 def get_flights():
 
@@ -36,8 +34,7 @@ def get_flights():
     days_to_flight = (departure - today).days
 
     if days_to_flight < 0:
-        print(f"Your flight has already left {abs(days_to_flight)} ago")
-        # I still need to figure out what code should go here
+        return jsonify({'error': f'flight has already left {abs(days_to_flight)} days ago'}), 400
 
     if days_to_flight in range(0, 8):
         window = "0-7"
@@ -48,10 +45,12 @@ def get_flights():
     elif days_to_flight >= 46:
         window = "46+"
 
+    good_flights = []
+
     for option in raw_text_dict['options']:
 
         if destination == option['destinationAirport'] and days_to_flight >= 0:
-
+            
             flight_airline = option['airline']
             flight_time = option['time']
             flight_stops = option['stops']
@@ -76,9 +75,15 @@ def get_flights():
             good_deal_evaluation = good_deal_true/(good_deal_true + good_deal_false)
 
             if good_deal_evaluation >= raw_text_dict['priors']['True']:
-                # I still need to figure out what code should go here
-                print("this is temporary here to prevent this from causing errors")
-            
+                good_flights.append({"airline": option['airline'], "time": option['time'],
+                          "stops": option['stops'], "median_fare": option['median_fare'],
+                          "evaluation": good_deal_evaluation})
+
+    return jsonify({'good_deal_flights': sorted(good_flights, reverse=True, key=lambda x: x["evaluation"])})
+
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=5000, debug=True)
+       
     
         
 
