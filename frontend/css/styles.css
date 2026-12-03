@@ -105,13 +105,9 @@ each line. */
   /* turns entire .search-grid into a gridded area (this is used when you want to insert a bunch of info and align
   it as well */
   display: grid;
-  /* minmax(0, 1fr) is for "depart," 1 share of space; 64px is reserved for the arrows in the middle; minmax(0, 1fr)
-  is for  "arrive," also allocated 1 share of space; minmax(0, 1.55fr) is reserved for date since we want to add more
-  space to enter the date. this are is allocated 1.55 share of space. essentially this entire row is divided into a
-  certain number of pixels and each part gets a certain share of space. date has the largest share of space in this
-  scenario. the minmax format is for worst case scenarios if the user is on a super narrow screen. minmax(0, 1.55fr)
-  would then mean: at least 0 share of space, at most 1.55 share of space. */
-  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) minmax(0, 1.55fr);
+
+/* three columns for departure, arrival, and travel dates. travel dates receive more space because there are two date inputs. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.55fr);
   /* space between each col and row */
   column-gap: 16px;
   row-gap: 22px;
@@ -119,18 +115,14 @@ each line. */
   is a pretty good resource for this here: https://css-tricks.com/snippets/css/a-guide-to-flexbox/ */
   align-items: start;
 }
-/* basically tells where each item should go. for example: .field-depart  { grid-column: 1; } means this item needs
-to go in column 1. .field-budget  { grid-column: 1 / 3; } means START at col 1 and end at col 3. this means budget
-will span col 1 and 2. this is implemented bc the line for budget and luggage are longer than others. */
 
-/* for extra context: rows are never defined since the browser will fill in the rows in order. only columns are "defined"
-in these scenarios. */
+/* assigns each field to a grid column. budget occupies the first column, while luggage spans the second
+ and third columns. */
 .field-depart  { grid-column: 1; }
-.swap-wrap     { grid-column: 2; }
-.field-arrive  { grid-column: 3; }
-.field-dates   { grid-column: 4; }
-.field-budget  { grid-column: 1 / 3; }
-.field-luggage { grid-column: 3 / 5; }
+.field-arrive  { grid-column: 2; }
+.field-dates   { grid-column: 3; }
+.field-budget  { grid-column: 1; }
+.field-luggage { grid-column: 2 / 4; }
 
 /* we have 2 entry areas for luggage. each one will have a max width of 360. */
 .field-luggage .pair { max-width: 360px; }
@@ -226,7 +218,15 @@ select[aria-invalid="true"],
 
 /* # targets id instead of class; all id's are unique, unlike classes (which use the . prefix). only one #from and one #to from each page.
 from and to are specifically for location choosing. from LAX to SJC for example. */
-#from, #to { text-transform: uppercase; font-size: 1.15rem; }
+#from {
+  text-transform: uppercase;
+  font-size: 1.15rem;
+}
+
+#to { 
+  font-size: 0.95rem;
+  appearance: auto;
+}
 /* custom arrow dropdown thing */
 /* remove the default arrow from the from/to dropdowns. !important makes sure the arrow NEVER comes back. */
 #from::-webkit-calendar-picker-indicator,
@@ -286,42 +286,6 @@ select {
 }
 /* error if needed
 .hint.error { color: var(--error); font-weight: 500; } */
-
-/* swap arrows formatting */
-.swap-wrap {
-  height: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  /* line up with inputs instead of labels. dynamic bc i might change font sizes consistently */
-  padding-top: calc(0.95rem * 1.2 + 10px);
-}
-.swap-btn {
-  width: 56px;
-  height: var(--input-h);
-  border: 0;
-  background: transparent;
-  /* shows hand pointer on hover to show it is clickable */
-  cursor: pointer;
-  border-radius: 10px;
-  color: var(--label-brown);
-  /* animation for flip!! */
-  transition: background 0.15s, transform 0.25s;
-}
-/* upon hover, add opaque bg */
-.swap-btn:hover { background: rgba(255, 255, 255, 0.25); }
-/* once pressed, the arrows flip/mirror each other */
-.swap-btn:active { transform: scaleX(-1); }
-/* svg file is handled diff than png. can edit the lines within the svg */
-.swap-btn svg {
-  width: 44px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  /* only non straightforward part is this part; this just means all the lines get rounded at the ends, and their corners get rounded as well */
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 /* search button, usual formatting */
 .search-btn {
@@ -518,6 +482,26 @@ set up. might not even use this. */
   align-items: center;
   gap: 14px;
   font-size: 0.95rem;
+}
+
+/* adjusts search layout for smaller screens/when browser window is narrowed */
+@media (max-width: 768px) {
+  .search-grid {
+    grid-template-columns: 1fr;
+  }
+  .field-depart,
+  .field-arrive,
+  .field-dates,
+  .field-budget,
+  .field-luggage {
+    grid-column: 1;
+  }
+  .search-card {
+    padding: 30px 24px;
+  }
+  .search-page {
+    padding: 40px 16px;
+  }
 }
 
 /* i am not fully sure yet about adding these parts. this all depends on how we want to format our flight times. */
