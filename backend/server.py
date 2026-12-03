@@ -20,6 +20,7 @@ raw_text_dict = json.loads(raw_text)
 def get_flights():
 
     destination = request.args.get('to')
+    
     departure_flight_date = request.args.get('depart')
 
     if not destination or not departure_flight_date:
@@ -28,7 +29,11 @@ def get_flights():
     if destination not in raw_text_dict['cond_probs']['True']['destinationAirport']:
         return jsonify({'error': 'destination does not exist/fetch error'}), 400
 
-    departure = datetime.strptime(departure_flight_date, "%Y-%m-%d").date()
+    try:
+        departure = datetime.strptime(departure_flight_date, "%Y-%m-%d").date()
+    except ValueError:
+        return jsonify({'error': 'not a valid departure date'}), 400
+    
     departure_day = departure.strftime("%a")
     today = date.today()
     days_to_flight = (departure - today).days
