@@ -505,13 +505,15 @@ set up. might not even use this. */
   }
 }
 
-/* i am not fully sure yet about adding these parts. this all depends on how we want to format our flight times. */
-/* .leg-dir { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.leg-times { font-weight: 600; white-space: nowrap; }
-.leg-times sup { font-size: 0.65rem; color: var(--muted); font-weight: 500; }
-.leg-route { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.leg-meta { color: var(--muted); white-space: nowrap; font-size: 0.88rem; }
+/* results panel is at least as tall as the sidebar (.details-card min-height) */
+.results .panel { min-height: 560px; }
 
-.price { text-align: right; }
-.price-total { font-size: 1.5rem; font-weight: 700; }
-.price-break { font-size: 0.78rem; color: var(--muted); } */
+/* numbered list of the top 5 flight types on the results page */
+.deal-list { margin: 18px 0; padding-left: 24px; font-size: 1.05rem; line-height: 1.4; }
+/* space between each flight type */
+.deal-list li { margin-bottom: 12px; }
+/* the % line goes under the flight name, a little smaller */
+.deal-list span { display: block; font-size: 0.9rem; opacity: 0.9; }
+
+/* small note under the results */
+.note {margin-top: 14px; font-size: 0.8rem; opacity: 0.85;}

@@ -18,7 +18,7 @@ for chunk in pd.read_csv("data/raw/itineraries.csv", usecols=COLS, chunksize=500
 # turn all LAX flights into a table
 df = pd.concat(parts)
 
-# parquet is just a file that is smaller than a CSV and easier to load. 
+# parquet is just a file that is smaller than a CSV and easier to load.
 # pip install pyarrow to run this line.
 # index = false means we dont need the first column that stores the indices of each row. redundant.
 df.to_parquet("data/raw/lax_flightsLARGE.parquet", index=False)

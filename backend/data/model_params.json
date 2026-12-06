@@ -156,13 +156,6 @@
       "destinationAirport": "ATL",
       "airline": "B6",
       "stops": "1+",
-      "time": "Afternoon",
-      "median_fare": 302.2
-    },
-    {
-      "destinationAirport": "ATL",
-      "airline": "B6",
-      "stops": "1+",
       "time": "Evening",
       "median_fare": 275.61
     },
@@ -235,13 +228,6 @@
       "stops": "1+",
       "time": "Morning",
       "median_fare": 223.59
-    },
-    {
-      "destinationAirport": "ATL",
-      "airline": "F9",
-      "stops": "Nonstop",
-      "time": "Evening",
-      "median_fare": 163.98
     },
     {
       "destinationAirport": "ATL",
@@ -455,13 +441,6 @@
     },
     {
       "destinationAirport": "BOS",
-      "airline": "F9",
-      "stops": "1+",
-      "time": "Evening",
-      "median_fare": 103.99
-    },
-    {
-      "destinationAirport": "BOS",
       "airline": "NK",
       "stops": "1+",
       "time": "Afternoon",
@@ -473,13 +452,6 @@
       "stops": "1+",
       "time": "Evening",
       "median_fare": 335.58
-    },
-    {
-      "destinationAirport": "BOS",
-      "airline": "NK",
-      "stops": "1+",
-      "time": "Morning",
-      "median_fare": 327.78
     },
     {
       "destinationAirport": "BOS",
@@ -550,20 +522,6 @@
       "stops": "1+",
       "time": "Morning",
       "median_fare": 367.6
-    },
-    {
-      "destinationAirport": "LGA",
-      "airline": "AS",
-      "stops": "1+",
-      "time": "Afternoon",
-      "median_fare": 491.7
-    },
-    {
-      "destinationAirport": "LGA",
-      "airline": "AS",
-      "stops": "1+",
-      "time": "Evening",
-      "median_fare": 600.7
     },
     {
       "destinationAirport": "LGA",
@@ -644,13 +602,6 @@
     },
     {
       "destinationAirport": "LGA",
-      "airline": "NK",
-      "stops": "Nonstop",
-      "time": "Morning",
-      "median_fare": 268.59
-    },
-    {
-      "destinationAirport": "LGA",
       "airline": "UA",
       "stops": "1+",
       "time": "Afternoon",
@@ -670,5 +621,10 @@
       "time": "Morning",
       "median_fare": 380.6
     }
-  ]
+  ],
+  "cutoffs": {
+    "ATL": 328.6,
+    "BOS": 326.96,
+    "LGA": 327.1
+  }
 }
