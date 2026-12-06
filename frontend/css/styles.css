@@ -284,8 +284,9 @@ select {
   font-size: 0.75rem;
   color: var(--label-brown);
 }
-/* error if needed
-.hint.error { color: var(--error); font-weight: 500; } */
+
+/* red error styling */
+.hint.error { color: var(--error); font-weight: 500; }
 
 /* search button, usual formatting */
 .search-btn {
