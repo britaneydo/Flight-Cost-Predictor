@@ -11,7 +11,19 @@ const checked_luggages = params.get('checked')
 
 console.log(destination, departure_flight_date)
 
-api.getFlights(destination, departure_flight_date).then(console.log)
+api.getFlights(destination, departure_flight_date).then(
+    data => {
+    data['good_deal_flights'].sort((a, b) => a.median_fare - b.median_fare)
+    const cheapest_selected = data['good_deal_flights'][0]
+    console.log(cheapest_selected)
+    document.getElementById('cheapest').textContent = 
+    `airline: ${cheapest_selected.airline}, 
+    time: ${cheapest_selected.time},
+    stops: ${cheapest_selected.stops}, 
+    median_fare: ${cheapest_selected.median_fare}`
+    })
+    .catch(error => document.getElementById('cheapest').textContent = error.message)
+
 
 document.getElementById('d-to').textContent = destination
 document.getElementById('d-from').textContent = origin
