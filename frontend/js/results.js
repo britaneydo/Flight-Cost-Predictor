@@ -1,34 +1,70 @@
-const params = new URLSearchParams(window.location.search)
+/* shows the model's ranking for the user's search */
 
-const destination = params.get('to')
-const origin = params.get('from')
-const departure_flight_date = params.get('depart')
-const budget = params.get('budget')
-const carry_on_luggages = params.get('carry_on')
-const checked_luggages = params.get('checked')
+// airline codes turn into names/companies users recognize
+const AIRLINE_NAMES = {
+  AA: "American", AS: "Alaska", B6: "JetBlue", DL: "Delta",
+  F9: "Frontier", NK: "Spirit", SY: "Sun Country", UA: "United",
+};
+// 3 destinations -> city names
+const CITY_NAMES = { ATL: "Atlanta", BOS: "Boston", LGA: "New York (LGA)" };
 
+// read the search from the URL
+const params = new URLSearchParams(window.location.search);
+const destination = params.get("to");
+const departDate = params.get("depart");
 
+// fill in the left sticky sidebar
+document.getElementById("d-from").textContent = "LAX";
+document.getElementById("d-to").textContent = destination;
+document.getElementById("d-dates").textContent = formatDate(departDate);
 
-console.log(destination, departure_flight_date)
+// turns one flight option into text; ex: "spirit, 1+ stops, afternoon"
+function describe(flight) {
+  const airline = AIRLINE_NAMES[flight.airline] || flight.airline;
+  const stops = flight.stops === "Nonstop" ? "Nonstop" : "1+ stops";
+  return `${airline} · ${stops} · ${flight.time}`;
+}
 
-api.getFlights(destination, departure_flight_date).then(
-    data => {
-    data['good_deal_flights'].sort((a, b) => a.median_fare - b.median_fare)
-    const cheapest_selected = data['good_deal_flights'][0]
-    console.log(cheapest_selected)
-    document.getElementById('cheapest').textContent = 
-    `airline: ${cheapest_selected.airline}, 
-    time: ${cheapest_selected.time},
-    stops: ${cheapest_selected.stops}, 
-    median_fare: ${cheapest_selected.median_fare}`
-    })
-    .catch(error => document.getElementById('cheapest').textContent = error.message)
+// decimal into percentage
+function percent(chance) {
+  return Math.round(chance * 100) + "%";
+}
 
+// ask the backend, then fill in the page
+api.getFlights(destination, departDate)
+  .then((data) => {
+    // server.py already sorted flights from best chance to worst
+    const flights = data.flights;
+    const top5 = flights.slice(0, 5);
+    const worst = flights[flights.length - 1];
 
-document.getElementById('d-to').textContent = destination
-document.getElementById('d-from').textContent = origin
-document.getElementById('d-dates').textContent = departure_flight_date
-document.getElementById('d-budget').textContent = budget
-document.getElementById('d-luggage').textContent = Number(carry_on_luggages) + Number(checked_luggages)
+    // displayyyyy
+    document.getElementById("summary").textContent =
+      `LAX -> ${CITY_NAMES[destination]} · ${data.day} ${formatDate(departDate)} · ` +
+      `booking ${data.days_ahead} days ahead`;
 
+    document.getElementById("cutoff").textContent =
+      `A good deal on this route is ${formatMoney(data.cutoff)} or less.`;
 
+    // one numbered line per flight type
+    const list = document.getElementById("top-list");
+    for (const flight of top5) 
+    {
+        const item = document.createElement("li");
+
+        // the flight type in bold
+        const name = document.createElement("strong");
+        name.textContent = describe(flight);
+
+        // chance
+        const odds = document.createElement("span");
+        odds.textContent = `${percent(flight.chance)} chance of a good deal`;
+
+        item.append(name, odds);
+        list.appendChild(item);
+    }
+
+    // worst flight
+    document.getElementById("least-likely").textContent =
+      `Least likely: ${describe(worst)} (${percent(worst.chance)})`;
+  })

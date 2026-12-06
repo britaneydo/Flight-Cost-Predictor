@@ -9,9 +9,9 @@ const fromInput = document.getElementById("from");
 const toInput = document.getElementById("to");
 const departDate = document.getElementById("depart-date");
 const returnDate = document.getElementById("return-date");
-const budgetInput = document.getElementById("budget");
-const carryOnSelect = document.getElementById("carry-on");
-const checkedSelect = document.getElementById("checked");
+// const budgetInput = document.getElementById("budget");
+// const carryOnSelect = document.getElementById("carry-on");
+// const checkedSelect = document.getElementById("checked");
 
 /* dropdown for hints */
 /* changes the little text under an entry area (the .hint in styles.css). isError = false means if we dont pass in a 3rd
@@ -60,20 +60,20 @@ returnDate.addEventListener("change", () => {
   setHint("dates-hint", "");
 });
 
-/* same idea for budget. once the user starts typing, the red border + error hint go away */
-budgetInput.addEventListener("input", () => {
-  markInvalid(budgetInput, false);
-  setHint("budget-hint", "");
-});
-/* both luggage dropdowns do the exact same thing, so instead of writing it twice we loop over both of them. they share
-one hint (luggage-hint) since they sit next to eachother in the same .pair */
-for (const sel of [carryOnSelect, checkedSelect]) {
-  sel.addEventListener("change", () => {
-    // remove errors if they were there. if not, then nothing happens.
-    markInvalid(sel, false);
-    setHint("luggage-hint", "");
-  });
-}
+// /* same idea for budget. once the user starts typing, the red border + error hint go away */
+// budgetInput.addEventListener("input", () => {
+//   markInvalid(budgetInput, false);
+//   setHint("budget-hint", "");
+// });
+// /* both luggage dropdowns do the exact same thing, so instead of writing it twice we loop over both of them. they share
+// one hint (luggage-hint) since they sit next to eachother in the same .pair */
+// for (const sel of [carryOnSelect, checkedSelect]) {
+//   sel.addEventListener("change", () => {
+//     // remove errors if they were there. if not, then nothing happens.
+//     markInvalid(sel, false);
+//     setHint("luggage-hint", "");
+//   });
+// }
 
 /* good to go? submit! */
 /* checks every entry area before we let the user search. every time something is wrong, that entry area gets pushed
@@ -110,24 +110,24 @@ function validate() {
     setHint("dates-hint", "Return must be on or after departure", true);
   }
 
-  // if budget is empty or less than 0, error
-  const budget = Number(budgetInput.value);
-  if (!budget || budget < 0) {
-    errors.push(budgetInput);
-    setHint("budget-hint", "Enter a budget greater than $0", true);
-  }
+  // // if budget is empty or less than 0, error
+  // const budget = Number(budgetInput.value);
+  // if (!budget || budget < 0) {
+  //   errors.push(budgetInput);
+  //   setHint("budget-hint", "Enter a budget greater than $0", true);
+  // }
 
-  // if user selects nothing for carryon/checked bags, error
-  if (carryOnSelect.value === "" || checkedSelect.value === "") {
-    if (carryOnSelect.value === "") errors.push(carryOnSelect);
-    if (checkedSelect.value === "") errors.push(checkedSelect);
-    setHint("luggage-hint", "Choose how many bags you're bringing", true);
-  }
+  // // if user selects nothing for carryon/checked bags, error
+  // if (carryOnSelect.value === "" || checkedSelect.value === "") {
+  //   if (carryOnSelect.value === "") errors.push(carryOnSelect);
+  //   if (checkedSelect.value === "") errors.push(checkedSelect);
+  //   setHint("luggage-hint", "Choose how many bags you're bringing", true);
+  // }
 
   /* red border on everything that failed */
   errors.forEach((el) => markInvalid(el, true));
   // returns how many errors there were, where the first error is, the arrive/depart airports, and the budget
-  return { ok: errors.length === 0, firstError: errors[0], from, to, budget };
+  return { ok: errors.length === 0, firstError: errors[0], from, to };
 }
 
 /* runs when the user hits search (or presses enter in any box) */
@@ -147,10 +147,10 @@ form.addEventListener("submit", (e) => {
     to: result.to,
     depart: departDate.value,
     return: returnDate.value,
-    budget: Math.round(result.budget),
-    carry_on: carryOnSelect.value,
-    checked: checkedSelect.value,
+    // budget: Math.round(result.budget),
+    // carry_on: carryOnSelect.value,
+    // checked: checkedSelect.value,
   });
-  /* this line sends the user to the results page */
+  /*sends the user to the results page */
   window.location.href = `results.html?${params}`;
 });

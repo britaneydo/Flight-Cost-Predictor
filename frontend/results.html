@@ -14,7 +14,7 @@
 <body>
   <header class="site-header">
     <a href="index.html" class="logo">OPTIFLY</a>
-    <p class="tagline">Flight price optimization you can trust</p>
+    <p class="tagline">Flight deal ranker and predictor</p>
   </header>
 
   <main class="results-page">
@@ -24,30 +24,22 @@
         <dt>Depart</dt>          <dd id="d-from">—</dd>
         <dt>Arrive</dt>          <dd id="d-to">—</dd>
         <dt>Travel Dates</dt>    <dd id="d-dates">—</dd>
-        <dt>Budget</dt>          <dd id="d-budget">—</dd>
-        <dt># of Luggage</dt>    <dd id="d-luggage">—</dd>
+        <!-- <dt>Budget</dt>          <dd id="d-budget">—</dd>
+        <dt># of Luggage</dt>    <dd id="d-luggage">—</dd> -->
       </dl>
       <a id="edit-link" class="edit-link" href="index.html">Edit search</a>
     </aside>
 
-    <section class="results">
-      <p id="sample-banner" class="sample-banner" hidden>
-        these are just samples! will update to real results once backend is connected
-      </p>
-
-      <section class="panel panel-cheapest" aria-labelledby="h-cheapest">
-        <h2 id="h-cheapest">Cheapest Flight</h2>
-        <div class="panel-body" id="cheapest"><p class="status">Searching flights…</p></div>
-      </section>
-
-      <section class="panel panel-time" aria-labelledby="h-time">
-        <h2 id="h-time">Time Optimized</h2>
-        <div class="panel-body" id="time-optimized"><p class="status">Searching flights…</p></div>
-      </section>
-
-      <section class="panel panel-other" aria-labelledby="h-other">
-        <h2 id="h-other">Other Flights</h2>
-        <div class="panel-body" id="others"><p class="status">Searching flights…</p></div>
+      <section class="results">
+      <section class="panel panel-cheapest" aria-labelledby="h-results">
+        <h2 id="h-results">Most Likely to Be a Good Deal</h2>
+        <p class="status">
+          <span id="summary">Searching flights…</span><br />
+          <span id="cutoff"></span>
+        </p>
+        <ol id="top-list" class="deal-list"></ol>
+        <p id="least-likely" class="status"></p>
+        <p class="status note">Based on about 2 million past LAX flights (2022), not live prices.</p>
       </section>
     </section>
   </main>

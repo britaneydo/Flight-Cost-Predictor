@@ -11,6 +11,10 @@ BASE_DIR = Path(__file__).parent
 # point to backend/data/model_params.json after reorganization
 MODEL_FILE = Path(BASE_DIR, 'data', 'model_params.json')
 
+# (brit) tells sort what number to compare for each flight; its chance of being a good deal
+def get_chance(flight):
+    return flight["chance"]
+
 # good_deal_days = good_deal_true.value_counts("day", normalize = True)
 raw_text = MODEL_FILE.read_text()
 
@@ -50,11 +54,12 @@ def get_flights():
     elif days_to_flight >= 46:
         window = "46+"
 
-    good_flights = []
+    # (britaney) rename good_flights --> flights
+    flights = []
 
     for option in raw_text_dict['options']:
 
-        if destination == option['destinationAirport'] and days_to_flight >= 0:
+        if destination == option['destinationAirport']:
             
             flight_airline = option['airline']
             flight_time = option['time']
@@ -77,14 +82,28 @@ def get_flights():
                               * raw_text_dict['cond_probs']['False']['window'][window]
                               * raw_text_dict['priors']['False'])
 
-            good_deal_evaluation = good_deal_true/(good_deal_true + good_deal_false)
+            chance = good_deal_true / (good_deal_true + good_deal_false)
 
-            if good_deal_evaluation >= raw_text_dict['priors']['True']:
-                good_flights.append({"airline": option['airline'], "time": option['time'],
-                          "stops": option['stops'], "median_fare": option['median_fare'],
-                          "evaluation": good_deal_evaluation})
+            # if good_deal_evaluation >= raw_text_dict['priors']['True']:
+            #     good_flights.append({"airline": option['airline'], "time": option['time'],
+            #               "stops": option['stops'], "median_fare": option['median_fare'],
+            #               "evaluation": good_deal_evaluation})
 
-    return jsonify({'good_deal_flights': sorted(good_flights, reverse=True, key=lambda x: x["evaluation"])})
+
+            # (britaney) prev code tossed all flights that weren't better than avg. however, since we have a ranking system now 
+            # implemented, we want to include the worst times too, so that the user can see flights that are not a 
+            # good deal either. tldr; added since we have a "least likely" area on the frontend and need the bad chances too
+            flights.append({"airline": flight_airline, "time": flight_time,
+            "stops": flight_stops, "chance": chance})
+
+    # return jsonify({'good_deal_flights': sorted(good_flights, reverse=True, key=lambda x: x["evaluation"])})
+
+    # (britaney) reorder the list by highest chances first. 
+    flights.sort(key = get_chance, reverse = True)
+
+    return jsonify({'day': departure_day, 'days_ahead': days_to_flight, 'cutoff': raw_text_dict['cutoffs'][destination], 'flights': flights,})
+
+
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=5000, debug=True)

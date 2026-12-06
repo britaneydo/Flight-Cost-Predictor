@@ -174,7 +174,11 @@ if __name__ == "__main__":
             "median_fare": round(float(row.median), 2),
         }
         for row in grouped.itertuples(index=False)
-        if row.count >= 20
+        # edited by britaney; i changed from 20 to 1000 since anything below that is too niche of a flight to display to the user
+        # if we recommend anything below this, we risk showing the user a flight they can barely find/cannot find at all.
+        # for reference later; count stands for the amt of times a flight appeared in our data. 
+        # example: BOS - Delta - 1+ stops - Evening - 99 --> 99 means this type of flihgt appears 99 times in our DS
+        if row.count >= 1000
     ]
 
     model_data = {
@@ -182,6 +186,8 @@ if __name__ == "__main__":
         "priors": {str(k): v for k, v in final_model.priors.items()},
         "cond_probs": {str(k): v for k, v in final_model.cond_probs.items()},
         "options": options,
+        # (britaney) added to save each route's "good-deal price" so that we can display it to the page
+        "cutoffs": {dest: round(float(price), 2) for dest, price in full_cutoffs.items()},
     }
 
     Path("data/model_params.json").write_text(json.dumps(model_data, indent=2))
